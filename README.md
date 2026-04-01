@@ -1,44 +1,33 @@
-# The LLVM Compiler Infrastructure
+# LLVM RISC-V Custom Instruction Extension
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/llvm/llvm-project/badge)](https://securityscorecards.dev/viewer/?uri=github.com/llvm/llvm-project)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8273/badge)](https://www.bestpractices.dev/projects/8273)
-[![libc++](https://github.com/llvm/llvm-project/actions/workflows/libcxx-build-and-test.yaml/badge.svg?branch=main&event=schedule)](https://github.com/llvm/llvm-project/actions/workflows/libcxx-build-and-test.yaml?query=event%3Aschedule)
+本專案基於 LLVM 官方倉庫開發，主要目標是在 **RISC-V 後端** 實作自定義指令集擴充。
 
-Welcome to the LLVM project!
+## 📌 開發目標
+- [x] 在 RISC-V 後端定義新指令的編碼 (Encoding)
+- [x] 實作指令的 Pattern Matching (SelectionDAG / GlobalISel)
+- [ ] 支援 Assembler / Disassembler
+- [ ] 通過 `llvm-mc` 驗證二進位編碼
 
-This repository contains the source code for LLVM, a toolkit for the
-construction of highly optimized compilers, optimizers, and run-time
-environments.
+## 📂 關鍵檔案清單 (Key Files Modified)
+本專案主要修改了以下路徑：
 
-The LLVM project has multiple components. The core of the project is
-itself called "LLVM". This contains all of the tools, libraries, and header
-files needed to process intermediate representations and convert them into
-object files. Tools include an assembler, disassembler, bitcode analyzer, and
-bitcode optimizer.
+- **指令定義**: `llvm/lib/Target/RISCV/RISCVInstrInfo.td` (新增指令格式與操作碼)
+- **暫存器定義**: `llvm/lib/Target/RISCV/RISCVRegisterInfo.td` (如有更動)
+- **測試文件**: `llvm/test/CodeGen/RISCV/` (放置自定義的 `.ll` 測試檔)
 
-C-like languages use the [Clang](https://clang.llvm.org/) frontend. This
-component compiles C, C++, Objective-C, and Objective-C++ code into LLVM bitcode
--- and from there into object files, using LLVM.
+## 🛠 編譯指引 (Build Instructions)
+建議使用 **Ninja** 以獲得最快的編譯速度：
 
-Other components include:
-the [libc++ C++ standard library](https://libcxx.llvm.org),
-the [LLD linker](https://lld.llvm.org), and more.
+```bash
+# 建立編譯目錄
+mkdir -p build && cd build
 
-## Getting the Source Code and Building LLVM
+# 執行 CMake 配置
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DLLVM_TARGETS_TO_BUILD="RISCV" \
+  -DLLVM_ENABLE_PROJECTS="clang" \
+  -DLLVM_OPTIMIZED_TABLEGEN=ON \
+  ../llvm
 
-Consult the
-[Getting Started with LLVM](https://llvm.org/docs/GettingStarted.html#getting-the-source-code-and-building-llvm)
-page for information on building and running LLVM.
-
-For information on how to contribute to the LLVM project, please take a look at
-the [Contributing to LLVM](https://llvm.org/docs/Contributing.html) guide.
-
-## Getting in touch
-
-Join the [LLVM Discourse forums](https://discourse.llvm.org/), [Discord
-chat](https://discord.gg/xS7Z362),
-[LLVM Office Hours](https://llvm.org/docs/GettingInvolved.html#office-hours) or
-[Regular sync-ups](https://llvm.org/docs/GettingInvolved.html#online-sync-ups).
-
-The LLVM project has adopted a [code of conduct](https://llvm.org/docs/CodeOfConduct.html) for
-participants to all modes of communication within the project.
+# 開始編譯
+ninja -j$(nproc)
