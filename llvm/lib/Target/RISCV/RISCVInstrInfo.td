@@ -642,7 +642,6 @@ class BranchCC_rri<bits<3> funct3, string opcodestr>
   let mayLoad = 0;
   let mayStore = 0;
 }
-
 let hasSideEffects = 0, mayLoad = 1, mayStore = 0 in {
 class Load_ri<bits<3> funct3, string opcodestr, DAGOperand rty = GPR>
     : RVInstI<funct3, OPC_LOAD, (outs rty:$rd), (ins GPRMem:$rs1, simm12:$imm12),
@@ -804,6 +803,31 @@ def SRLI : Shift_ri<0b00000, 0b101, "srli">,
            Sched<[WriteShiftImm, ReadShiftImm]>;
 def SRAI : Shift_ri<0b01000, 0b101, "srai">,
            Sched<[WriteShiftImm, ReadShiftImm]>;
+
+def MYADD : RVInstR<0b0000000, 0b000, OPC_CUSTOM_0,
+                    (outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
+                    "myadd", "$rd, $rs1, $rs2"> {
+  let mayLoad = 0;
+  let mayStore = 0;
+}
+
+def : Pat<(add i32:$rs1, i32:$rs2), 
+          (MYADD GPR:$rs1, GPR:$rs2)>;
+
+def ADD_SHIFT : RVInstR<0b0100000, 0b001, OPC_CUSTOM_0, // funct7, funct3, opcode
+                        (outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2),
+                        "addshift", "$rd, $rs1, $rs2">;
+
+def : Pat<(i32 (shl (add i32:$rs1, i32:$rs2), (i32 2))),
+          (ADD_SHIFT GPR:$rs1, GPR:$rs2)>;
+
+def ADDIMM : RVInstI<0b000, OPC_CUSTOM_1, // funct3, opcode
+                     (outs GPR:$rd), (ins GPR:$rs1, simm12:$imm12),
+                     "addimm", "$rd, $rs1, $imm12">;
+
+def : Pat<(add GPR:$rs1, simm12:$imm), (ADDIMM GPR:$rs1, simm12:$imm)>;
+
+
 
 def ADD  : ALU_rr<0b0000000, 0b000, "add", Commutable=1>,
            Sched<[WriteIALU, ReadIALU, ReadIALU]>;
