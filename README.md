@@ -1,6 +1,6 @@
 # LLVM RISC-V Custom Instruction Extension
 
-本專案基於 LLVM 官方倉庫開發，主要目標是在 **RISC-V 後端** 實作自定義指令集擴充。
+本專案基於 LLVM 官方開發，主要目標是在 **RISC-V 後端** 實作自定義指令集擴充。
 
 ## 📌 開發目標
 - [x] 在 RISC-V 後端定義新指令的編碼 (Encoding)
